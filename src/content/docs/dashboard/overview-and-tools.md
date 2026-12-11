@@ -104,10 +104,6 @@ example "at 18:00 (server time: Europe/Oslo)", so you do not have to guess.
 
 ## Update notice for operators
 
-:::note[Coming in Sylo 5.3]
-This part applies from Sylo 5.3, which is not released yet.
-:::
-
 The people who run the instance see a small **Update available** note in the top
 bar when a newer Sylo release is out. It opens the **Updates** section of the
 Health page, with the new version, its release notes and the command to update.
@@ -117,10 +113,6 @@ who are not operators do not see any of this. See
 for the settings.
 
 ## Your own look on public pages
-
-:::note[Coming in Sylo 5.3]
-This part applies from Sylo 5.3, which is not released yet.
-:::
 
 Under **Server settings → Public pages** (Edit access) a server can give the pages
 its members open without the dashboard its own accent colour and a background:

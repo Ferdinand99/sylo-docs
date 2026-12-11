@@ -22,8 +22,9 @@ Sylo repo and re-import.
 | `/modules/` (overview) | `docs/modules/README.md` | `scripts/import-modules.mjs` |
 | `/modules/<id>/` | `docs/modules/<id>.md` | `scripts/import-modules.mjs` |
 
-Hand-written: the home page, `src/content/docs/index.mdx`, and the two dashboard
-pages `dashboard/overview-and-tools.md` and `dashboard/access-levels.md`.
+Hand-written: the home page, `src/content/docs/index.mdx`, the two dashboard
+pages `dashboard/overview-and-tools.md` and `dashboard/access-levels.md`, and the
+release page `changelog/5-4.md` (*What's new in Sylo 5.4*).
 
 Some generated pages also carry text that is **not** in the Sylo docs yet, so a
 re-import removes it and it must be put back (or, better, moved into the Sylo
@@ -31,12 +32,17 @@ docs first): the `PIGEON_URL` row and the *Upgrading to 5.2* section in
 `self-hosting/discord.md`, three bullets in `dashboard/v2.md` (module switch,
 template insert buttons, one date format), the question notes in
 `modules/appeals.md`, the immunity roles sentence in `modules/automod.md`, and
-the retry notes on the Twitch, Kick and YouTube alert pages. Check
-`git diff` after every `npm run import`.
+the retry notes on the Twitch, Kick and YouTube alert pages, the paragraph on
+how Sylo finds a member's servers for a DM in `modules/tickets.md`, the
+superuser-membership check (two lines of text and the `super_member` query) in
+`self-hosting/postgres.md`, and the English date format wording in
+`dashboard/v2.md`. Check `git diff` after every `npm run import`.
 
 Text for a Sylo version that is not released yet sits in a "Coming in Sylo X.Y"
 note (`:::note[Coming in Sylo 5.3]`) and its sidebar link carries a `5.3` badge.
-Remove the notes and the badges when that version is released.
+Remove the notes and the badges when that version is released. Things that are
+new in the current release carry a `New` badge in the sidebar (`isNew` in
+`astro.config.mjs`); remove those when the next release is documented.
 
 - `honeypot` has no page because `docs/modules/honeypot.md` doesn't exist in
   the Sylo repo yet. Once it does, the module import picks it up; add it to

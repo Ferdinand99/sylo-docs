@@ -29,6 +29,7 @@ const moduleGroups = [
       ['welcome-channel', 'Welcome channel'],
       ['roles', 'Reaction roles & autoroles'],
       ['temp-roles', 'Temporary roles', { beta: true }],
+      ['live-role', 'Live role', { beta: true }],
       ['counting', 'Counting'],
       ['leveling', 'Leveling'],
       ['economy', 'Economy', { beta: true }],
@@ -54,6 +55,7 @@ const moduleGroups = [
       ['autoresponder', 'Autoresponder'],
       ['auto-react', 'Auto-react'],
       ['auto-threads', 'Auto threads', { beta: true }],
+      ['bridge', 'Bridge', { beta: true }],
       ['afk', 'AFK'],
       ['server-stats', 'Server statistics'],
       ['insights', 'Server insights'],
@@ -79,8 +81,8 @@ const moduleGroups = [
 ];
 
 const beta = { text: 'Beta', variant: 'caution' };
-// Documented ahead of its release: the page says so at the top of the section.
-const soon = { text: '5.3', variant: 'note' };
+// New in the current release (5.4). Remove these badges when the next release is documented.
+const isNew = { text: 'New', variant: 'success' };
 
 const modulesSidebar = [
   { label: 'Overview', slug: 'modules' },
@@ -170,23 +172,35 @@ export default defineConfig({
       },
       sidebar: [
         {
+          label: "What's new",
+          items: [{ label: 'Sylo 5.4', slug: 'changelog/5-4', badge: isNew }],
+        },
+        {
           label: 'Self-hosting',
           items: [
             { label: 'On Discord', slug: 'self-hosting/discord' },
             // Sections of the Discord guide (imported from Sylo's docs/self-hosting.md).
+            {
+              label: 'Upgrading to 5.4',
+              link: '/self-hosting/discord/#upgrading-to-54',
+              badge: isNew,
+            },
+            { label: 'Web tickets', link: '/self-hosting/discord/#web-tickets', badge: isNew },
             { label: 'Upgrading to 5.2', link: '/self-hosting/discord/#upgrading-to-52' },
             {
               label: 'Update notice and Update now',
               link: '/self-hosting/discord/#update-notice-and-update-now',
-              badge: soon,
             },
             { label: 'Upgrading to 5.0', link: '/self-hosting/discord/#upgrading-to-50' },
             { label: 'On Fluxer', slug: 'self-hosting/fluxer' },
             { label: 'Postgres', slug: 'self-hosting/postgres' },
             {
+              label: 'Moving SQLite to Postgres',
+              link: '/self-hosting/postgres/#moving-an-existing-sqlite-install-over',
+            },
+            {
               label: 'Least-privilege database role',
               link: '/self-hosting/postgres/#least-privilege-database-role',
-              badge: soon,
             },
           ],
         },
