@@ -308,7 +308,7 @@ in there:
 | `login` | Whether sign-in is available (false in open mode) |
 | `loginProviders` | The configured logins, for example `["discord", "fluxer"]`; empty when `login` is false |
 | `platforms` | The platforms the bot runs on, for example `["discord"]` |
-| `features` | What this version's app API supports, so the app can hide what an older Sylo lacks. Today: `app-login`, `live-access`, `changelog`, `collectibles`, `welcome-trigger`, `member-search`, `access-levels`, `health`, `app-connect`, `setup-wizard`, `config-history`, `inbox-search`, `config-import`, `duplicate`, `message-templates` and `message-move`, plus `moderator-view`, `update-notice` and `public-page-look` from Sylo 5.3, plus `push` and `push-pigeon` when this instance can send notifications. See the list below |
+| `features` | What this version's app API supports, so the app can hide what an older Sylo lacks. Today: `app-login`, `live-access`, `changelog`, `collectibles`, `welcome-trigger`, `member-search`, `access-levels`, `health`, `app-connect`, `setup-wizard`, `config-history`, `inbox-search`, `config-import`, `duplicate`, `message-templates`, `message-move`, `moderator-view`, `update-notice`, `public-page-look`, `bridge` and `mirror`, plus `push` and `push-pigeon` when this instance can send notifications. See the list below |
 
 The feature strings:
 
@@ -329,9 +329,11 @@ The feature strings:
 - `duplicate`: the `duplicate` routes for reminders, embed messages, reaction-role sets, custom commands and shop items.
 - `message-templates`: the built-in message templates and the raw message JSON import and export.
 - `message-move`: when the channel of a posted **embed message**, the **Welcome channel** message or a **role panel** changes and is published, the server posts a fresh message in the new channel, stores it and then deletes the old one, so the app must not unpublish first. Other bot posts (verification, honeypot traps, applications and so on) are not covered. A publish that loses a race with another publish of the same embed message answers `409` with the current record.
-- `moderator-view` (Sylo 5.3): the web dashboard gives a person whose level in a server is `inbox` a focused view: the server opens on the inbox, and the navigation lists only the moderation tools (Tickets, Appeals, Applications, Suggestions, Moderation hub, Member data; only the inboxes that are switched on), with a "Show everything" switch for the full, still locked, navigation. Nothing changes on the server side: the level is the `access` of each `GET /api/v2/guilds` entry (and `level` of `GET /api/v2/guilds/:id/access`). The app can follow the same rules for that level and keeps the full read-only app for `view`.
-- `update-notice` (Sylo 5.3): the operators' [update notice](#update-notice-operators): `GET /api/v2/update`, and with Wise Wren set up `POST /api/v2/update/wren/approve` and `GET /api/v2/update/wren/runs/:id`. Operators only.
-- `public-page-look` (Sylo 5.3): the server's [look on its public pages](#public-page-look): `GET` and `POST /api/v2/guilds/:id/public-page-look`, the background upload and the invite-background check.
+- `moderator-view`: the web dashboard gives a person whose level in a server is `inbox` a focused view: the server opens on the inbox, and the navigation lists only the moderation tools (Tickets, Appeals, Applications, Suggestions, Moderation hub, Member data; only the inboxes that are switched on), with a "Show everything" switch for the full, still locked, navigation. Nothing changes on the server side: the level is the `access` of each `GET /api/v2/guilds` entry (and `level` of `GET /api/v2/guilds/:id/access`). The app can follow the same rules for that level and keeps the full read-only app for `view`.
+- `update-notice`: the operators' [update notice](#update-notice-operators): `GET /api/v2/update`, and with Wise Wren set up `POST /api/v2/update/wren/approve` and `GET /api/v2/update/wren/runs/:id`. Operators only.
+- `public-page-look`: the server's [look on its public pages](#public-page-look): `GET` and `POST /api/v2/guilds/:id/public-page-look`, the background upload and the invite-background check.
+- `bridge`: the [Bridge module](/modules/bridge/): `GET /api/v2/guilds/:id/modules/bridge/config` (the links, waiting requests and channels of the server; View level, with `owner` saying whether the caller may change anything and `beta: true` while Bridge is a beta module, as on its card in the overview) and, for the server owner only (Edit access is not enough: a `403` otherwise), `POST` to `…/modules/bridge/request` (a code for another server), `…/modules/bridge/accept` (use a code), `…/modules/bridge/requests/:id/cancel`, and `…/modules/bridge/links/:id/options`, `…/pause`, `…/resume` and `…/unlink`. Every answer carries the fresh `overview`.
+- `mirror`: the [Mirror to Fluxer](https://github.com/Ferdinand99/Sylo/blob/main/docs/mirror.md) routes under `/api/v2/guilds/:id/mirror`: `GET` the state (the pair, its progress and the Fluxer servers the person manages), `GET …/preview` (the dry run) and `GET …/report`, and `POST …/request`, `…/accept`, `…/options`, `…/deletes` (the Fluxer server's owner allows real deletion that the Discord owner asked for), `…/start`, `…/pause`, `…/resume`, `…/stop` and `…/remove`. Reading needs View; changing anything needs Edit and, on top of that, the owner of the server the call is made on (an Administrator is not enough): any other person gets `403` with `code: "owner-only"`. The state answer carries `isOwner`, so the app can disable the controls, and `beta: true` while the mirror is a beta feature. The overview answer lists such pages in `betaPages` (today `["mirror"]`), so the app can mark the entry without opening it. The app shows the same Beta mark as the dashboard.
 - `app-connect`: [adding the other login](#adding-the-other-login). Only where sign-in is on and both Discord and Fluxer logins are set up.
 - `push`, `push-pigeon`: this instance can send notifications to signed-in apps.
 
@@ -388,10 +390,6 @@ menu, locking or unlocking every channel) share a limit of 10 per minute per
 server and account, answered with `429` and an `{ "error" }`.
 
 ### Public page look
-
-:::note[Coming in Sylo 5.3]
-The public page look is part of Sylo 5.3, which is not released yet.
-:::
 
 `public-page-look` in `features`. A server may give the pages its members open without the dashboard (the
 application form, the ban appeal, the quote and leaderboard pages and the web shop) its own accent colour and a
@@ -463,7 +461,12 @@ difference is how server access is checked:
 - Both use the server list stored at login. The bot keeps it current: when it
   sees someone gain or lose Manage Server or Administrator, or become the owner,
   that server is added to or removed from their list. Neither the dashboard nor
-  the app sends anyone through the platform login again to refresh it.
+  the app sends anyone through the platform login again to refresh it. A server the
+  bot joins later is looked for once on each signed-in person's list (their next
+  request), and the dashboard's **Refresh server list** action
+  (`POST /api/v2/account/refresh-guilds`, once per 30 seconds per account, the
+  caller's own sign-ins only) does the same on demand. Both read the person's
+  rights through the bot, never through their platform login.
 - The web dashboard trusts that list for 10 minutes after login, then checks
   live through the bot, like the app.
 - For app requests Sylo checks **live, through the bot, on every request**:
@@ -520,6 +523,24 @@ A request above the person's level gets `403` with `access` (their level) and
   pinged (an empty list when none); the app can show it as a notice. Publishing a
   message with role buttons or menus needs the right to hand out every one of
   those roles, and answers `403` otherwise.
+
+---
+
+## Web tickets in the app
+
+[Web tickets](/modules/tickets/#web-tickets) (Sylo 5.4) share the ticket routes with DM tickets, so the app already
+lists them and can answer them. What stays the same: `GET .../tickets` still has `open`, `closed` and
+`contentHidden` with every older field, a ticket's `/messages` and `/close` are unchanged, and `POST
+.../tickets/:id/reply` with a text and no `seenUpTo` is never refused for a collision. A member's message in a web ticket
+sends the same notification as a DM ticket (a picture without text is "Sent an image"). A reply to a web ticket is shown
+on the member's page, not sent as a DM; the limit is 4000 characters for a web ticket and 2000 for a DM ticket. The
+`joined` and `reopened` system lines are sentences in the message list.
+
+**What the app does not do yet (5.4):** the web ticket's new fields are ignored (unknown JSON fields never break the app), so
+the app has no **Web / DM badge**, no category, no assignment (who has it), no status changes ("Waiting on member", reopen),
+no internal notes, no saved replies, no pictures (a picture in a message has no text), no warning when a colleague replied
+at the same moment, no "is typing", and none of the settings (categories, panels, the link). All of these are on the web
+dashboard.
 
 ---
 
@@ -645,6 +666,9 @@ its account is an operator.
   is stored as a snapshot only.
   The import is sent as raw `application/octet-stream` (a JSON body is cut at
   256 kB) of up to 128 MB, read from the file as it goes.
+  A client detects that the server asks for the restore confirmation (`confirm` and
+  `acknowledgeSql`) by `db.roleRisks` being an array in the health report from
+  `GET /api/v2/health` (5.3 and later); an older server does not send it.
 - **Bot Personalizer**: the bot's name and pictures, its presence, and the
   announcement everyone sees.
 - **Stats cache**: the game-stats lookups every server shares (read only).
@@ -666,7 +690,7 @@ its account is an operator.
 | `POST /api/v2/health/dev-log-error-test` | Operators only | Logs a real error to test the pipeline; `{ ok }` |
 | `POST /api/v2/health/backups` | Operators only | Takes a backup; `{ name }` |
 | `GET /api/v2/health/backups/:name` | Operators only | The backup file, as a download |
-| `POST /api/v2/health/backups/:name/delete`, `/restore` | Operators only | `{ ok }` (a restore then restarts the bot). `/restore` takes an optional `{ confirm: <name> }`, which must match when sent (Sylo 5.3). From Sylo 5.3, an uploaded (`sylo-imported-*`) dump on Postgres needs `{ confirm: <name>, acknowledgeSql: true }` (its SQL runs with the rights of the database role), else 400 |
+| `POST /api/v2/health/backups/:name/delete`, `/restore` | Operators only | `{ ok }` (a restore then restarts the bot). `/restore` takes an optional `{ confirm: <name> }`, which must match when sent. An uploaded (`sylo-imported-*`) dump on Postgres needs `{ confirm: <name>, acknowledgeSql: true }` (its SQL runs with the rights of the database role), else 400 |
 | `POST /api/v2/health/backups/import` | Operators only | A raw body (`application/octet-stream`, up to 128 MB); `{ name }` |
 | `GET /api/v2/personalizer`, `/personalizer/presence` | Operators only | The bot; the presence and its choices |
 | `POST /api/v2/personalizer/identity`, `/presence`, `/announcement`, `/announcement/clear` | Operators only | Bot-wide settings |
@@ -675,10 +699,6 @@ its account is an operator.
 | `GET /api/v2/account` | Bearer token or session | Includes `operator: true` for an operator |
 
 ## Update notice (operators)
-
-:::note[Coming in Sylo 5.3]
-The update notice is part of Sylo 5.3, which is not released yet.
-:::
 
 Operators also get the update notice (feature `update-notice`): whether a newer Sylo release is out, what
 is in it, and, when the instance runs [Wise Wren](https://github.com/Ferdinand99/Wise-Wren), an **Update
@@ -717,7 +737,7 @@ table below. Writes are rate limited (5 approvals a minute, 6 re-checks a minute
 - `wren` is `null` when Wise Wren is not set up. Otherwise it has `configured`, `error` (`null`, or
   `{ code, message }` when Wise Wren could not be asked or does not accept Sylo's token), `openMode` (the
   dashboard has no login, so Update now is off unless the operator allowed it), `target`
-  (`{ name, server, status, installedVersion, latestVersion, mode, lastCheckedAt }` or `null`),
+  (`{ name, server, status, installedVersion, latestVersion, mode, lastCheckedAt, updates, requireSnapshot }` or `null`; `updates` is `{ sylo, database, other }`, the containers of the stack Wise Wren has an update for, so a database-only update is not shown as Sylo's release, and `requireSnapshot` whether Wise Wren requires a snapshot before updating),
   `updateSeen` (Wise Wren sees an update), `canApprove`, `whyNot` (the reason when it cannot, in words), and
   `latestRun` (the run Sylo last approved, as below, or `null`; Sylo remembers it across its own restart).
   While `latestRun` is not `finished`, `canApprove` is false and the page or app should follow that run.

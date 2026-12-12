@@ -15,7 +15,7 @@ intents it needs, its settings, and any slash commands.
 On [Fluxer](/self-hosting/fluxer/) every module works per server in the same way. Commands there
 run from chat (`!command`) instead of `/command`, and buttons show as reactions. The
 page [What works differently](/self-hosting/fluxer/#what-works-differently) lists the few
-platform gaps (native AutoMod rules, threads, moving members between voice).
+platform gaps (native AutoMod rules, threads, moving members between voice, presence).
 
 | Module | What it does | Default | Privileged intents |
 |---|---|---|---|
@@ -44,14 +44,16 @@ platform gaps (native AutoMod rules, threads, moving members between voice).
 | [Giveaways](/modules/giveaways/) | Prize giveaways with an Enter button; auto-drawn winners | off | — |
 | [Events](/modules/events/) | Events with Join / Maybe / Leave sign-ups, a participant role, reminders and optional event pages, public or for signed-in members (beta) | off | — |
 | [Temporary roles](/modules/temp-roles/) | Give a role for a set time with `/temprole`; Sylo takes it back and logs it (beta) | off | — |
+| [Live role](/modules/live-role/) | A role while a member streams, and an optional "is live" post with the link; members can opt out (beta, Discord only) | off | Presence + Server Members |
 | [Suggestions](/modules/suggestions/) | Member suggestions with 👍 / 👎 voting, staff decisions and a log channel (beta) | off | — |
 | [Quote board](/modules/quote-board/) | Save memorable messages (message menu or `/quote save`), show them with `/quote`, optional public page (beta) | off | — |
 | [Introductions](/modules/introductions/) | Members answer a few questions in DM and Sylo posts a membership card in the introductions channel (beta) | off | Server Members |
 | [Applications](/modules/applications/) | Forms members fill in, in DM or on the web, for staff to accept or deny, with requirements, roles and messages (beta) | off | Server Members |
+| [Bridge](/modules/bridge/) | Share one conversation between a Discord channel and a Fluxer channel: a one-time code both servers agree on, webhooks, replies, files, edits and deletes, no pings across (beta) | off | Message Content |
 | [Economy](/modules/economy/) | A currency members earn by chatting and in voice, keep in cash or a bank, pay each other and compete for; optional robbing; staff tools (beta) | off | Message Content |
 | [AFK](/modules/afk/) | Members mark themselves away; Sylo replies to mentions | off | — |
 | [Temporary voice channels](/modules/temp-voice/) | Join-to-create voice hubs controlled with `/voice-*` | off | — |
-| [Server statistics](/modules/server-stats/) | Voice channels named with live member/role/boost counts | off | Server Members |
+| [Server statistics](/modules/server-stats/) | Voice channels named with live member/role/boost/online counts | off | Server Members (+ Presence for online members) |
 | [Server insights](/modules/insights/) | Daily activity charts — messages, joins/leaves, top channels | off | — |
 | [Twitch alerts](/modules/twitch-alerts/) | Announce when a Twitch streamer goes live | off | — |
 | [YouTube alerts](/modules/youtube-alerts/) | Announce a channel's new uploads and going live | off | — |
